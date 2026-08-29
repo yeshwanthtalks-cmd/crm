@@ -1,10 +1,10 @@
 // api/send-request-email.js
-// Vercel Serverless Function — runs on Vercel's Node.js runtime.
+// Vercel Serverless Function (ESM — matches "type": "module" in package.json).
 // Credentials are read from environment variables only. Nothing secret
 // ever reaches the browser: the frontend calls this endpoint with the
-// request data, and this function does the actual SMTP send.
+// request data, and this function does the actual SMTP send via Zoho.
 
-const nodemailer = require("nodemailer");
+import nodemailer from "nodemailer";
 
 // Change to "smtp.zoho.in" or "smtp.zoho.eu" if your Zoho account's
 // data center is India or Europe instead of the global/US one.
@@ -17,7 +17,7 @@ function escapeHtml(str) {
   ));
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", ["POST"]);
     return res.status(405).json({ error: "Method not allowed" });
@@ -99,4 +99,4 @@ module.exports = async (req, res) => {
     console.error("Email send error:", err);
     return res.status(500).json({ error: "Failed to send email" });
   }
-};
+}
